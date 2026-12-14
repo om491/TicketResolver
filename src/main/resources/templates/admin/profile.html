@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Admin Profile')}"></head><body><div class="app-shell">
+<aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside><main class="main-area"><header th:replace="~{fragments/layout :: topbar(${user}, ${unreadCount})}"></header><div class="content">
+<div class="mb-4"><span class="text-muted">Account</span><h3 class="fw-bold mb-0">Administrator Profile</h3></div><div class="panel-card"><dl class="row mb-0"><dt class="col-sm-3 text-muted">Name</dt><dd class="col-sm-9" th:text="${user.fullName}"></dd><dt class="col-sm-3 text-muted">Email</dt><dd class="col-sm-9" th:text="${user.email}"></dd><dt class="col-sm-3 text-muted">Role</dt><dd class="col-sm-9" th:text="${user.role}"></dd></dl></div>
+</div></main></div><div th:replace="~{fragments/layout :: scripts}"></div></body></html>

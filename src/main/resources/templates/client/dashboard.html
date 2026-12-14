@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/client-layout :: head('Client Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/client-layout :: topbar(${user}, ${unreadCount}, ${notifications})}"></header>
+<div th:replace="~{fragments/client-layout :: backdrop}"></div>
+<aside th:replace="~{fragments/client-layout :: sidebar(${user})}"></aside>
+
+<main class="main-wrapper">
+  <div class="dashboard">
+    <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+    <section class="hero" id="overview">
+      <div class="hero-content">
+        <span class="hero-chip">CLIENT PORTAL</span>
+        <h1><span id="greeting">Welcome Back</span>, <span th:text="${user.fullName}">Client</span>!</h1>
+        <p>Manage your support requests and stay up to date with their progress.</p>
+        <div class="hero-buttons">
+          <a href="#raiseTicket" class="btn-primary">+ Raise New Ticket</a>
+          <a th:href="@{/client/tickets}" class="btn-outline">View My Tickets</a>
+        </div>
+      </div>
+      <div class="hero-decoration" aria-hidden="true"></div>
+    </section>
+
+    <section class="stats-grid" aria-label="Ticket statistics">
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon purple-bg"><i class="bi bi-ticket-perforated"></i></div><span class="stat-label">TOTAL TICKETS</span></div>
+        <h2 th:text="${totalTickets}">0</h2><p>All support requests</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon orange-bg"><i class="bi bi-hourglass-split"></i></div><span class="stat-label">OPEN TICKETS</span></div>
+        <h2 th:text="${openTickets}">0</h2><p>Waiting or assigned</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon blue-bg"><i class="bi bi-arrow-repeat"></i></div><span class="stat-label">IN PROGRESS</span></div>
+        <h2 th:text="${progressTickets}">0</h2><p>Currently being handled</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon green-bg"><i class="bi bi-check-circle"></i></div><span class="stat-label">RESOLVED</span></div>
+        <h2 th:text="${resolvedTickets}">0</h2><p>Successfully completed</p>
+      </div>
+    </section>
+
+    <div class="section-title" id="quick"><h2>Quick Access</h2><span>Manage your support requests</span></div>
+    <section class="quick-grid" aria-label="Quick access">
+      <a th:href="@{/client/raise-ticket}" class="quick-card">
+        <div class="quick-icon purple-bg"><i class="bi bi-plus-lg"></i></div>
+        <div><h3>Raise a Ticket</h3><p>Create a support request</p></div><span class="card-arrow">→</span>
+      </a>
+      <a th:href="@{/client/tickets}" class="quick-card">
+        <div class="quick-icon blue-bg"><i class="bi bi-ticket-perforated"></i></div>
+        <div><h3>My Tickets</h3><p>View your requests</p></div><span class="card-arrow">→</span>
+      </a>
+      <a href="#ticketStatus" class="quick-card">
+        <div class="quick-icon orange-bg"><i class="bi bi-clock-history"></i></div>
+        <div><h3>Track Status</h3><p>Check ticket progress</p></div><span class="card-arrow">→</span>
+      </a>
+      <a href="#support" class="quick-card">
+        <div class="quick-icon green-bg"><i class="bi bi-headset"></i></div>
+        <div><h3>Get Support</h3><p>Contact the support team</p></div><span class="card-arrow">→</span>
+      </a>
+    </section>
+
+    <div class="section-title" id="myTickets">
+      <h2>My Recent Tickets</h2><a th:href="@{/client/tickets}">View All →</a>
+    </div>
+    <section class="content-card">
+      <div class="table-responsive">
+        <table class="ticket-table">
+          <thead><tr><th>TICKET ID</th><th>SUBJECT</th><th>PRIORITY</th><th>ASSIGNED TO</th><th>CREATED DATE</th><th>STATUS</th></tr></thead>
+          <tbody>
+            <tr th:each="ticket : ${tickets}">
+              <td><a th:href="@{/client/tickets/{id}(id=${ticket.id})}" th:text="${ticket.ticketNumber}"></a></td>
+              <td th:text="${ticket.subject}"></td>
+              <td><span class="priority" th:classappend="${ticket.priority == 'HIGH' or ticket.priority == 'CRITICAL' ? ' high' : (ticket.priority == 'LOW' ? ' low' : ' medium')}" th:text="${ticket.priority}"></span></td>
+              <td th:text="${ticket.assignedTeam != null ? ticket.assignedTeam : (ticket.assignedManagerName != null ? ticket.assignedManagerName : 'Not assigned')}"></td>
+              <td th:text="${#temporals.format(ticket.createdAt, 'dd MMM yyyy')}"></td>
+              <td><span class="status" th:classappend="${ticket.status.name().toLowerCase().replace('_', '-')}" th:text="${#strings.replace(ticket.status.name(), '_', ' ')}"></span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(tickets)}"><td colspan="6" class="text-center py-4 text-muted">No tickets yet. Raise your first support request.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <div class="content-card" id="ticketStatus">
+        <div class="section-title"><h2>Ticket Overview</h2><a th:href="@{/client/tickets}">View tickets</a></div>
+        <div class="ticket-overview">
+          <div class="overview-row"><div class="overview-label"><span class="dot open-dot"></span><span>Open Tickets</span></div><strong th:text="${openTickets}">0</strong></div>
+          <div class="overview-bar"><span class="bar-open" th:style="'width:' + ${openShare} + '%'"></span></div>
+          <div class="overview-row"><div class="overview-label"><span class="dot progress-dot"></span><span>In Progress</span></div><strong th:text="${progressTickets}">0</strong></div>
+          <div class="overview-bar"><span class="bar-progress" th:style="'width:' + ${progressShare} + '%'"></span></div>
+          <div class="overview-row"><div class="overview-label"><span class="dot resolved-dot"></span><span>Resolved</span></div><strong th:text="${resolvedTickets}">0</strong></div>
+          <div class="overview-bar"><span class="bar-resolved" th:style="'width:' + ${resolvedShare} + '%'"></span></div>
+        </div>
+      </div>
+      <div class="content-card" id="activity">
+        <div class="section-title"><h2>Recent Activity</h2></div>
+        <div class="activity-list">
+          <div th:each="activity : ${recentActivity}">
+            <div class="activity-icon blue"><i class="bi bi-clock-history"></i></div>
+            <div>
+              <p><a th:href="@{/client/tickets/{id}(id=${activity.ticket.id})}" th:text="${activity.ticket.ticketNumber}"></a><span th:text="${' · ' + activity.message}"></span></p>
+              <small th:text="${#temporals.format(activity.changedAt, 'dd MMM yyyy · HH:mm')}"></small>
+            </div>
+          </div>
+          <p th:if="${#lists.isEmpty(recentActivity)}" class="text-muted">Ticket updates will appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-title" id="raiseTicket">
+      <h2>Raise a New Ticket</h2><span>Need assistance? Submit a request</span>
+    </div>
+    <div th:replace="~{fragments/ticket-form :: form}"></div>
+
+    <section class="content-grid">
+      <div class="content-card" id="support">
+        <div class="section-title"><h2>Support Team</h2></div>
+        <div class="support-box">
+          <div class="support-avatar"><i class="bi bi-headset"></i></div>
+          <div><h3>ServiceDesk Support</h3><p>Submit a request and track updates from your dashboard.</p></div>
+        </div>
+        <a class="support-btn" th:href="@{/client/raise-ticket}">Contact Support</a>
+      </div>
+      <div class="content-card" id="announcements">
+        <div class="section-title"><h2>Announcements</h2></div>
+        <div th:each="announcement : ${announcements}" class="announcement">
+          <span class="announcement-tag">UPDATE</span>
+          <h3 th:text="${announcement.title}"></h3>
+          <p th:text="${announcement.content}"></p>
+          <small th:text="${#temporals.format(announcement.updatedAt, 'dd MMM yyyy')}"></small>
+        </div>
+        <p th:if="${#lists.isEmpty(announcements)}" class="text-muted">There are no published announcements.</p>
+      </div>
+    </section>
+
+    <div class="section-title" id="profile"><h2>My Profile</h2><a th:href="@{/client/profile}">Edit profile</a></div>
+    <section class="content-card profile-card">
+      <div class="profile-avatar" th:text="${#strings.substring(user.fullName, 0, 1)}">C</div>
+      <div class="profile-details">
+        <h3 th:text="${user.fullName}">Client</h3>
+        <p>Client Account</p>
+        <div class="profile-info">
+          <div><small>Account status</small><strong th:text="${user.enabled ? 'Active' : 'Disabled'}">Active</strong></div>
+          <div><small>Email</small><strong th:text="${user.email}">client@example.com</strong></div>
+          <div th:if="${user.companyName != null and !#strings.isEmpty(user.companyName)}"><small>Company</small><strong th:text="${user.companyName}"></strong></div>
+          <div><small>Mobile</small><strong th:text="${user.mobileNumber}"></strong></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-title" id="settings"><h2>Account Settings</h2></div>
+    <section class="content-card settings-card">
+      <div><h4>Profile and password</h4><p>Manage your account details and password.</p></div>
+      <a th:href="@{/client/profile}" class="settings-btn">Manage Preferences</a>
+    </section>
+
+    <footer th:replace="~{fragments/client-layout :: footer}"></footer>
+  </div>
+</main>
+
+<div class="contact-widget" id="contactWidget">
+  <div class="contact-panel" id="contactPanel">
+    <h3>Need Help?</h3>
+    <p>Use the ServiceDesk to submit a support request or review an existing ticket.</p>
+    <a th:href="@{/client/raise-ticket}" class="d-block mb-2">Raise a ticket</a>
+    <a th:href="@{/client/tickets}" class="d-block">View my tickets</a>
+  </div>
+  <button class="contact-btn" id="contactBtn" type="button" aria-expanded="false" aria-controls="contactPanel" aria-label="Open support links">?</button>
+</div>
+
+<th:block th:replace="~{fragments/client-layout :: scripts}"></th:block>
+</body>
+</html>

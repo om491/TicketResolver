@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5B3FD0">
+  <title th:text="${title}">ERP ServiceDesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link th:href="@{/css/app.css}" rel="stylesheet">
+  <link th:href="@{/css/client.css}" rel="stylesheet">
+</head>
+<body>
+<header th:fragment="topbar(user, unreadCount, notifications)" class="top">
+  <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Open menu"
+          aria-expanded="false" aria-controls="sidebar">
+    <i class="bi bi-list"></i>
+  </button>
+  <a class="brand text-decoration-none" th:href="@{/client/dashboard}">
+    <span class="brand-mark">C</span><span>ERP ServiceDesk</span>
+  </a>
+  <form class="search-box" th:action="@{/client/tickets}" method="get">
+    <span><i class="bi bi-search"></i></span>
+    <input type="search" name="query" placeholder="Search tickets…" aria-label="Search tickets">
+  </form>
+  <div class="top-actions">
+    <button class="icon-btn" id="themeToggle" type="button" title="Change theme" aria-label="Change theme">
+      <i class="bi bi-moon"></i>
+    </button>
+    <div class="dropdown">
+      <button class="icon-btn notification-btn position-relative" id="notificationBtn" type="button"
+              data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+        <i class="bi bi-bell"></i>
+        <span class="notification-count" th:if="${unreadCount > 0}" th:text="${unreadCount}"></span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end p-3" style="width:min(360px, calc(100vw - 32px))">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>Notifications</strong><a th:href="@{/client/notifications}" class="small">View all</a>
+        </div>
+        <div th:if="${#lists.isEmpty(notifications)}" class="small text-muted py-2">No notifications.</div>
+        <a th:each="notification, iter : ${notifications}" th:if="${iter.index < 5}"
+           th:href="@{/client/notifications}" class="dropdown-item text-wrap px-2">
+          <span class="d-block small" th:text="${notification.message}"></span>
+          <small class="text-muted" th:text="${#temporals.format(notification.createdAt, 'dd MMM, HH:mm')}"></small>
+        </a>
+      </div>
+    </div>
+    <a class="top-user text-decoration-none" th:href="@{/client/profile}" aria-label="Open profile">
+      <div class="avatar" th:text="${#strings.substring(user.fullName, 0, 1)}">C</div>
+    </a>
+  </div>
+</header>
+
+<div th:fragment="backdrop" id="backdrop"></div>
+
+<aside th:fragment="sidebar(user)" class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <h3>Client Portal</h3>
+    <p>Welcome to your workspace</p>
+  </div>
+  <p class="sidebar-title">MAIN MENU</p>
+  <nav class="navigation">
+    <a th:href="@{/client/dashboard}" class="nav-link active"><span><i class="bi bi-grid"></i></span>Dashboard</a>
+    <a th:href="@{/client/tickets}" class="nav-link"><span><i class="bi bi-ticket-perforated"></i></span>My Tickets</a>
+    <a th:href="@{/client/raise-ticket}" class="nav-link"><span><i class="bi bi-plus-circle"></i></span>Raise New Ticket</a>
+    <a href="#ticketStatus" class="nav-link"><span><i class="bi bi-clock-history"></i></span>Ticket Status</a>
+    <a href="#activity" class="nav-link"><span><i class="bi bi-activity"></i></span>Recent Activity</a>
+    <p class="sidebar-title">SUPPORT</p>
+    <a href="#support" class="nav-link"><span><i class="bi bi-headset"></i></span>Support Team</a>
+    <a href="#announcements" class="nav-link"><span><i class="bi bi-megaphone"></i></span>Announcements</a>
+    <p class="sidebar-title">ACCOUNT</p>
+    <a th:href="@{/client/profile}" class="nav-link"><span><i class="bi bi-person"></i></span>My Profile</a>
+    <a th:href="@{/client/profile}" class="nav-link"><span><i class="bi bi-gear"></i></span>Settings</a>
+    <form th:action="@{/logout}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button type="submit" class="nav-link logout-link w-100 text-start">
+        <span><i class="bi bi-box-arrow-right"></i></span>Logout
+      </button>
+    </form>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-profile">
+      <div class="avatar" th:text="${#strings.substring(user.fullName, 0, 1)}">C</div>
+      <div><strong th:text="${user.fullName}">Client</strong><small>Client Account</small></div>
+    </div>
+  </div>
+</aside>
+
+<footer th:fragment="footer" class="footer">
+  <p>ERP ServiceDesk</p><p>Client Support Portal</p>
+</footer>
+
+<div th:fragment="scripts">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/client.js}"></script>
+</div>
+</body>
+</html>

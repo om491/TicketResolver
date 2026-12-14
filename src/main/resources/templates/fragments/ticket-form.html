@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="ticket-composer" th:fragment="form">
+  <div class="ticket-composer-header">
+    <div>
+      <span class="ticket-eyebrow"><i class="bi bi-life-preserver me-1"></i> CLIENT SUPPORT</span>
+      <h2>Tell us what you need</h2>
+      <p>Share a few details and our ServiceDesk team will take it from here.</p>
+    </div>
+    <div class="ticket-response-note">
+      <span class="ticket-response-icon"><i class="bi bi-shield-check"></i></span>
+      <span><strong>Secure request</strong><small>Visible only to you and the support team</small></span>
+    </div>
+  </div>
+
+  <form id="ticketForm" th:action="@{/client/tickets}" th:object="${ticket}"
+        method="post" enctype="multipart/form-data">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+    <div th:if="${error}" class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+      <i class="bi bi-exclamation-circle-fill mt-1"></i><span th:text="${error}"></span>
+    </div>
+    <div th:if="${#fields.hasErrors('*')}" class="alert alert-warning d-flex align-items-start gap-2" role="alert">
+      <i class="bi bi-info-circle-fill mt-1"></i>
+      <span>Please review the highlighted fields before submitting your request.</span>
+    </div>
+
+    <div class="ticket-form-section">
+      <div class="ticket-section-heading">
+        <span class="ticket-section-number">01</span>
+        <div><h3>Request details</h3><p>Describe the issue so we can route it correctly.</p></div>
+      </div>
+      <div class="ticket-form-grid">
+        <div class="ticket-field ticket-field-wide">
+          <label for="ticketSubject">Subject <span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="ticketSubject" class="form-control" type="text" th:field="*{subject}"
+                 maxlength="200" required autocomplete="off" placeholder="A short summary of the issue"
+                 aria-describedby="subjectHelp"
+                 th:classappend="${#fields.hasErrors('subject')} ? 'is-invalid'">
+          <small id="subjectHelp" class="ticket-help">Keep it concise—for example, “Unable to access the finance portal”.</small>
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></div>
+        </div>
+        <div class="ticket-field">
+          <label for="ticketSection">Section <span class="required-mark" aria-hidden="true">*</span></label>
+          <select id="ticketSection" class="form-select" th:field="*{section}" required
+                  aria-describedby="sectionHelp"
+                  th:classappend="${#fields.hasErrors('section')} ? 'is-invalid'">
+            <option value="" disabled>Choose an available section</option>
+            <option th:each="section : ${availableSections}" th:value="${section}" th:text="${section}"></option>
+          </select>
+          <small id="sectionHelp" class="ticket-help"
+                 th:text="${#lists.isEmpty(availableSections)} ? 'No sections are available for this account yet. Update your profile department or contact support.' : 'Select the team or business area related to this request.'">
+            Select the team or business area related to this request.
+          </small>
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('section')}" th:errors="*{section}"></div>
+        </div>
+        <div class="ticket-field">
+          <label for="affectedUser">Affected User <span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="affectedUser" class="form-control" type="text" th:field="*{affectedUser}"
+                 maxlength="120" required autocomplete="name" placeholder="Name of the person affected"
+                 th:classappend="${#fields.hasErrors('affectedUser')} ? 'is-invalid'">
+          <small class="ticket-help">Who is experiencing the issue?</small>
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('affectedUser')}" th:errors="*{affectedUser}"></div>
+        </div>
+        <div class="ticket-field ticket-field-wide">
+          <label for="ticketDescription">Description <span class="required-mark" aria-hidden="true">*</span></label>
+          <textarea id="ticketDescription" class="form-control" rows="5" th:field="*{description}"
+                    maxlength="4000" required aria-describedby="descriptionHelp"
+                    placeholder="What happened? Include any steps to reproduce the issue and the impact on your work."
+                    th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+          <div class="d-flex justify-content-between gap-3">
+            <small id="descriptionHelp" class="ticket-help">Avoid including passwords or other sensitive information.</small>
+            <small class="ticket-help text-nowrap"><span data-description-count>0</span>/4000</small>
+          </div>
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticket-form-section">
+      <div class="ticket-section-heading">
+        <span class="ticket-section-number">02</span>
+        <div><h3>People and contact</h3><p>We’ll use these details if the team needs more information.</p></div>
+      </div>
+      <div class="ticket-form-grid ticket-form-grid-three">
+        <div class="ticket-field">
+          <label for="reportingUser">Reporting User</label>
+          <input id="reportingUser" class="form-control" type="text" th:value="${user.fullName}" readonly>
+          <small class="ticket-help">Taken from your signed-in profile.</small>
+        </div>
+        <div class="ticket-field ticket-field-span-two">
+          <label for="contactDetail">Contact Detail <span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="contactDetail" class="form-control" type="tel" th:field="*{contactDetail}"
+                 maxlength="20" pattern="[+0-9 \x28\x29\x2D]{7,20}" required autocomplete="tel"
+                 placeholder="Phone number" aria-describedby="contactHelp"
+                 th:classappend="${#fields.hasErrors('contactDetail')} ? 'is-invalid'">
+          <small id="contactHelp" class="ticket-help">Prefilled from your profile. You can update it for this request.</small>
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('contactDetail')}" th:errors="*{contactDetail}"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticket-form-section">
+      <div class="ticket-section-heading">
+        <span class="ticket-section-number">03</span>
+        <div><h3>Priority and timing</h3><p>Choose the timeline that best fits the impact of your request.</p></div>
+      </div>
+      <div class="ticket-type-grid" role="radiogroup" aria-label="Request timeline">
+        <label class="ticket-type-option" th:each="type : ${ticketTypes}"
+               th:for="${'ticketType-' + type.name()}">
+          <input class="ticket-type-input" type="radio" th:field="*{ticketType}" th:value="${type}"
+                 th:id="${'ticketType-' + type.name()}" required>
+          <span class="ticket-type-card">
+            <span class="ticket-type-topline">
+              <span class="ticket-type-icon" aria-hidden="true">
+                <i class="bi" th:classappend="${type.name() == 'IMMEDIATE' ? ' bi-lightning-charge' : (type.name() == 'SPECIFIC_TIMELINE' ? ' bi-calendar-event' : ' bi-calendar-check')}"></i>
+              </span>
+              <strong th:switch="${type.name()}">
+                <span th:case="'IMMEDIATE'">Immediate</span>
+                <span th:case="'SPECIFIC_TIMELINE'">Specific Timeline</span>
+                <span th:case="*">Timeline Decided by Our Team</span>
+              </strong>
+              <span class="ticket-type-check"><i class="bi bi-check-lg"></i></span>
+            </span>
+            <small th:switch="${type.name()}">
+              <span th:case="'IMMEDIATE'">For a service outage or urgent business disruption.</span>
+              <span th:case="'SPECIFIC_TIMELINE'">Choose a preferred date and time for this request.</span>
+              <span th:case="*">Let our team assess the request and propose a schedule.</span>
+            </small>
+          </span>
+        </label>
+      </div>
+      <div class="ticket-field ticket-timeline-field" data-timeline-field
+           th:hidden="${ticket.ticketType != T(com.Ticket.TicketResolver.enums.TicketType).SPECIFIC_TIMELINE}">
+        <label for="expectedResolutionDate">Preferred Date and Time <span class="required-mark" aria-hidden="true">*</span></label>
+        <input id="expectedResolutionDate" class="form-control" type="datetime-local"
+               th:field="*{expectedResolutionDate}" aria-describedby="timelineHelp"
+               th:classappend="${#fields.hasErrors('expectedResolutionDate')} ? 'is-invalid'">
+        <small id="timelineHelp" class="ticket-help">Select a future date and time. The team will confirm availability.</small>
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('expectedResolutionDate')}" th:errors="*{expectedResolutionDate}"></div>
+      </div>
+    </div>
+
+    <div class="ticket-form-section ticket-attachment-section">
+      <div class="ticket-section-heading">
+        <span class="ticket-section-number">04</span>
+        <div><h3>Supporting file <span class="ticket-optional">Optional</span></h3><p>A screenshot or document can help us diagnose the issue.</p></div>
+      </div>
+      <div class="ticket-dropzone" data-dropzone>
+        <input id="ticketAttachment" type="file" name="attachment" class="visually-hidden"
+               accept=".pdf,.png,.jpg,.jpeg,.docx,application/pdf,image/png,image/jpeg,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+               aria-describedby="attachmentHelp attachmentFeedback">
+        <label for="ticketAttachment" class="ticket-dropzone-label">
+          <span class="ticket-upload-icon"><i class="bi bi-cloud-arrow-up"></i></span>
+          <span class="ticket-upload-copy"><strong>Drop a file here or <span>browse</span></strong><small>PDF, PNG, JPG or DOCX · up to 10 MB</small></span>
+          <span class="ticket-upload-action"><i class="bi bi-folder2-open me-1"></i> Choose file</span>
+        </label>
+      </div>
+      <div id="attachmentFeedback" class="ticket-attachment-feedback" data-attachment-feedback aria-live="polite"></div>
+      <small id="attachmentHelp" class="ticket-help">Files are validated before they are stored. Do not attach passwords or confidential credentials.</small>
+    </div>
+
+    <div class="ticket-form-footer">
+      <div class="ticket-required-note"><span class="required-mark">*</span> Required fields</div>
+      <div class="d-flex flex-wrap justify-content-end gap-2">
+        <a class="ticket-cancel-btn" th:href="@{/client/dashboard#overview}">Cancel</a>
+        <button class="ticket-submit-btn" type="submit" data-submit-button>
+          <span data-submit-label><i class="bi bi-send me-2"></i>Submit Ticket</span>
+          <span data-submit-loading hidden><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Submitting…</span>
+        </button>
+      </div>
+    </div>
+    <div class="ticket-upload-progress" data-upload-progress hidden aria-live="polite">
+      <span>Submitting your request and attachment…</span>
+      <div class="ticket-upload-progress-track"><span></span></div>
+    </div>
+  </form>
+</section>
+</body>
+</html>

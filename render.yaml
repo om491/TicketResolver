@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: erp-servicedesk
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: erp-servicedesk-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: erp-servicedesk-db
+          property: password
+      - key: APP_STORAGE_PROVIDER
+        value: s3
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: APP_S3_BUCKET
+        sync: false
+      - key: APP_S3_REGION
+        sync: false
+      - key: APP_S3_ENDPOINT
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+
+databases:
+  - name: erp-servicedesk-db
+    databaseName: erp_servicedesk
+    user: erp_servicedesk
+    plan: free

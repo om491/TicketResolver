@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5B3FD0">
+  <title>ERP ServiceDesk · Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link th:href="@{/css/admin.css}" rel="stylesheet">
+</head>
+<body>
+  <div class="backdrop" id="backdrop"></div>
+  <header class="top">
+    <button class="ib menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="side"><i class="bi bi-list"></i></button>
+    <a class="brand" th:href="@{/admin/dashboard}"><span class="mark"><i class="bi bi-hexagon-fill"></i></span><span>ERP ServiceDesk</span></a>
+    <form class="search" th:action="@{/admin/tickets}" method="get"><i class="bi bi-search"></i><input name="query" placeholder="Search tickets…" aria-label="Search tickets"></form>
+    <div class="acts">
+      <a class="ib" th:href="@{/admin/notifications}" aria-label="Notifications"><i class="bi bi-bell"></i><em th:if="${unreadCount > 0}" th:text="${unreadCount}"></em></a>
+      <a class="ib" th:href="@{/admin/profile}" aria-label="Profile"><i class="bi bi-person"></i></a>
+    </div>
+  </header>
+  <aside class="side" id="side" aria-label="Main navigation">
+    <div class="side-brand"><span class="mark"><i class="bi bi-hexagon-fill"></i></span>ERP ServiceDesk</div>
+    <div class="side-title">Administration</div>
+    <nav class="nav">
+      <a class="ri active" th:href="@{/admin/dashboard}" aria-current="page"><i class="bi bi-house-door"></i><span>Dashboard</span></a>
+      <a class="ri" th:href="@{/admin/tickets}"><i class="bi bi-ticket-perforated"></i><span>All Tickets</span></a>
+      <button class="ri" id="ticketToggle" aria-expanded="false" aria-controls="subnav"><i class="bi bi-kanban"></i><span>Ticket Status</span><i class="bi bi-chevron-down chev"></i></button>
+      <div class="subnav" id="subnav">
+        <a th:href="@{/admin/tickets/status/PENDING}"><i class="dot" style="--c:#FBBF24"></i>Pending</a>
+        <a th:href="@{/admin/tickets/status/IN_PROGRESS}"><i class="dot" style="--c:#60A5FA"></i>In Progress</a>
+        <a th:href="@{/admin/tickets/status/RESOLVED}"><i class="dot" style="--c:#4ADE80"></i>Resolved</a>
+      </div>
+      <a class="ri" th:href="@{/admin/clients}"><i class="bi bi-people"></i><span>Client Management</span></a>
+      <a class="ri" th:href="@{/admin/reports}"><i class="bi bi-bar-chart"></i><span>Reports &amp; Analytics</span></a>
+      <a class="ri" th:href="@{/admin/announcements}"><i class="bi bi-megaphone"></i><span>Announcements</span></a>
+      <a class="ri" th:href="@{/admin/notifications}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+    </nav>
+    <div class="side-foot">
+      <button class="ri" id="theme"><i class="bi bi-moon-stars"></i><span>Dark mode</span></button>
+      <div class="me"><span class="avatar" th:text="${#strings.substring(user.fullName,0,1)}">A</span><span><b th:text="${user.fullName}">Administrator</b><small>Administrator</small></span></div>
+      <form th:action="@{/logout}" method="post"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="ri" type="submit"><i class="bi bi-box-arrow-right"></i><span>Logout</span></button></form>
+    </div>
+  </aside>
+  <div class="shell">
+    <main class="page">
+      <section class="hero">
+        <div>
+          <span class="chip"><i class="bi bi-shield-check"></i> Secure administration workspace</span>
+          <h1>Welcome, <span th:text="${user.fullName}">Administrator</span></h1>
+          <p>Review incoming service requests, coordinate assignments, and monitor resolution progress across your organization.</p>
+          <div class="cta"><a class="btn-light" th:href="@{/admin/tickets}"><i class="bi bi-ticket-perforated"></i> Manage tickets</a><a class="btn-line" href="#quick">Explore dashboard <i class="bi bi-arrow-down"></i></a></div>
+        </div><i class="bi bi-stars hero-art"></i>
+      </section>
+      <section class="stats" aria-label="Ticket overview">
+        <a class="stat" th:href="@{/admin/tickets/status/PENDING}" style="--c:#F59E0B"><span class="ni"><i class="bi bi-envelope-open"></i></span><div><small>Pending Tickets</small><b th:text="${pendingTickets}">0</b></div></a>
+        <a class="stat" th:href="@{/admin/tickets/status/IN_PROGRESS}" style="--c:#2563EB"><span class="ni"><i class="bi bi-arrow-repeat"></i></span><div><small>In Progress</small><b th:text="${progressTickets}">0</b></div></a>
+        <a class="stat" th:href="@{/admin/tickets/status/RESOLVED}" style="--c:#16A34A"><span class="ni"><i class="bi bi-check2-circle"></i></span><div><small>Resolved Tickets</small><b th:text="${resolvedTickets}">0</b></div></a>
+      </section>
+      <h2 class="sec" id="quick">Quick access</h2>
+      <section class="quick" aria-label="Quick access">
+        <a th:href="@{/admin/tickets}" class="node" style="--c:#5B3FD0"><span class="ni"><i class="bi bi-ticket-perforated"></i></span><i class="bi bi-arrow-up-right go"></i><h3>All Tickets</h3><small th:text="${totalTickets + ' service requests'}">Service requests</small></a>
+        <a th:href="@{/admin/clients}" class="node" style="--c:#E8590C"><span class="ni"><i class="bi bi-people"></i></span><i class="bi bi-arrow-up-right go"></i><h3>Client Management</h3><small th:text="${clients.size() + ' client accounts'}">Client accounts</small></a>
+        <a th:href="@{/admin/reports}" class="node" style="--c:#0D9488"><span class="ni"><i class="bi bi-graph-up-arrow"></i></span><i class="bi bi-arrow-up-right go"></i><h3>Reports</h3><small>Review live ticket metrics</small></a>
+        <a th:href="@{/admin/announcements}" class="node" style="--c:#D97706"><span class="ni"><i class="bi bi-megaphone"></i></span><i class="bi bi-arrow-up-right go"></i><h3>Announcements</h3><small>Publish client dashboard updates</small></a>
+      </section>
+      <section class="cols">
+        <div class="card">
+          <h2>Recent ticket activity</h2>
+          <ul class="feed">
+            <li th:each="ticket : ${tickets}">
+              <span class="fi" style="--c:#2563EB"><i class="bi bi-ticket-detailed"></i></span>
+              <span><b><a th:href="@{/admin/tickets/{id}(id=${ticket.id})}" th:text="${ticket.ticketNumber + ' · ' + ticket.subject}"></a></b><small th:text="${ticket.createdBy.fullName + ' · ' + ticket.status}"></small></span>
+              <time th:text="${ticket.updatedAt}"></time>
+            </li>
+            <li th:if="${#lists.isEmpty(tickets)}"><span class="text-muted">No ticket activity yet.</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Published announcements</h2>
+          <div class="note" style="--c:#5B3FD0" th:each="announcement : ${announcements}">
+            <i class="bi bi-megaphone"></i><div><b th:text="${announcement.title}"></b><p th:text="${announcement.content}"></p></div>
+          </div>
+          <div th:if="${#lists.isEmpty(announcements)}" class="text-muted">No published announcements.</div>
+          <a th:href="@{/admin/announcements}" class="btn btn-sm btn-outline-primary mt-2">Manage announcements</a>
+        </div>
+      </section>
+      <footer><span>ERP ServiceDesk</span><span class="flinks"><a th:href="@{/admin/profile}">Profile</a><a th:href="@{/admin/notifications}">Notifications</a></span></footer>
+    </main>
+  </div>
+  <script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

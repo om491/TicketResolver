@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/client-layout :: head('Raise a Ticket')}"></head>
+<body>
+<header th:replace="~{fragments/client-layout :: topbar(${user}, ${unreadCount}, ${notifications})}"></header>
+<div th:replace="~{fragments/client-layout :: backdrop}"></div>
+<aside th:replace="~{fragments/client-layout :: sidebar(${user})}"></aside>
+<main class="main-wrapper">
+  <div class="dashboard">
+    <div class="section-title"><h2>Raise a New Ticket</h2><a th:href="@{/client/tickets}">My Tickets</a></div>
+    <div th:replace="~{fragments/ticket-form :: form}"></div>
+    <footer th:replace="~{fragments/client-layout :: footer}"></footer>
+  </div>
+</main>
+<th:block th:replace="~{fragments/client-layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Notifications')}"></head><body><div class="app-shell">
+<aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside><main class="main-area"><header th:replace="~{fragments/layout :: topbar(${user}, ${unreadCount})}"></header><div class="content">
+<div class="mb-4"><span class="text-muted">Updates</span><h3 class="fw-bold mb-0">Notifications</h3></div><div class="panel-card"><div th:if="${#lists.isEmpty(notifications)}" class="text-center text-muted py-5">No notifications</div><div th:each="notification : ${notifications}" class="d-flex gap-3 border-bottom py-3"><span class="rounded-circle bg-purple bg-opacity-10 text-purple d-grid place-items-center" style="width:42px;height:42px"><i class="bi bi-bell"></i></span><div><div th:text="${notification.message}"></div><div class="text-muted small" th:text="${#temporals.format(notification.createdAt, 'dd MMM yyyy, HH:mm')}"></div></div></div></div>
+</div></main></div><div th:replace="~{fragments/layout :: scripts}"></div></body></html>
